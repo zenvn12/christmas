@@ -1239,11 +1239,10 @@ function updateGlobals(timeStep, lag) {
   }
   
   // auto launch shells
-  if (store.state.config.autoLaunch) {
+  if (store.state.config.autoLaunch && !window.tetShowActive) {
     autoLaunchTime -= timeStep;
     if (autoLaunchTime <= 0) {
       autoLaunchTime = startSequence() * 1.25;
-      setInterval(startSequence, 1500); // Bắn mỗi 1500ms
     }
   }
 }
@@ -2294,6 +2293,28 @@ if (IS_HEADER) {
   }, 0);
 }
 
+// ===== Bắn đều 1,5 giây (chỉ MỘT bộ hẹn giờ) =====
+setInterval(() => {
+  if (isRunning() && store.state.config.autoLaunch && !window.tetShowActive &&
+      !document.hidden && !appNodes.stageContainer.classList.contains('remove')) {
+    startSequence();
+  }
+}, 1500);
+
+// ===== Tự tạm dừng khi rời trang =====
+(function () {
+  let pausedByBlur = false;
+  function leave() {
+    if (!store.state.paused) { pausedByBlur = true; togglePause(true); }
+  }
+  function comeBack() {
+    if (pausedByBlur && !document.hidden) { pausedByBlur = false; togglePause(false); }
+  }
+  window.addEventListener('blur', leave);
+  window.addEventListener('focus', comeBack);
+  document.addEventListener('visibilitychange', () => document.hidden ? leave() : comeBack());
+})();
+
 // ===== Đếm ngược Tết (giờ Việt Nam, UTC+7) =====
 (function () {
   // 00:00 giờ Việt Nam = 17:00 UTC ngày hôm trước. Tháng tính từ 0.
@@ -2309,9 +2330,17 @@ if (IS_HEADER) {
       nodes: UNITS.map(unit => document.getElementById(target.prefix + '-' + unit))
     }));
 
+    const fired = [];
+
     function updateCountdowns() {
       const now = Date.now();
-      countdowns.forEach(({ time, nodes }) => {
+      countdowns.forEach(({ time, nodes }, index) => {
+        // Đến giờ (hoặc mở trang trong ngày đó): bắn màn đặc biệt một lần
+        if (!fired[index] && now >= time && now - time < 86400000) {
+          fired[index] = true;
+          window.tetShowQueued = true;
+          if (nodes[0]) nodes[0].closest('.countdown').classList.add('done');
+        }
         const total = Math.max(0, Math.ceil((time - now) / 1000));
         const values = [
           Math.floor(total / 86400),
@@ -2320,7 +2349,11 @@ if (IS_HEADER) {
           total % 60
         ];
         nodes.forEach((node, i) => {
-          if (node) node.textContent = String(values[i]).padStart(2, '0');
+          const text = String(values[i]).padStart(2, '0');
+          if (!node || node.textContent === text) return;
+          node.textContent = text;
+          if (node.animate) node.animate(
+            [{ transform: 'translateY(-5px)', opacity: 0.3 }, { transform: 'none', opacity: 1 }], 300);
         });
       });
     }
