@@ -380,22 +380,50 @@
         text-align: center;
         margin-bottom: 40px;
     }
-    .countdown-container {
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-    }
-    .countdown-box {
-      text-align: center;
-      font-family: Arial, sans-serif;
-    }
-    .number {
-      font-size: 2rem;
-      font-weight: bold;
-    }
-    .label {
-      font-size: 1rem;
-    }
+  /* ===== Đếm ngược ===== */
+  .countdown-wrap {
+    position: absolute;
+    top: 58px; /* nằm dưới hàng nút điều khiển */
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-wrap: wrap; /* đủ rộng thì xếp ngang, hẹp thì xếp dọc */
+    justify-content: center;
+    gap: 14px 48px;
+    padding: 0 8px;
+    pointer-events: none; /* chạm xuyên qua để vẫn bắn pháo hoa */
+    color: #fff;
+    text-align: center;
+    text-shadow: 0 0 8px #000, 0 0 2px #000;
+    transition: opacity 0.3s;
+  }
+  /* Ẩn khi mở bảng Cài đặt để không đè chữ */
+  .countdown-wrap:has(+ .menu:not(.hide)) {
+    opacity: 0;
+  }
+  .countdown-title {
+    margin-bottom: 6px;
+    font-family: Arial, sans-serif;
+    font-size: 1rem;
+    font-weight: bold;
+  }
+  .countdown-container {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+  }
+  .countdown-box {
+    width: 64px;
+  }
+  .number {
+    font-family: "Russo One", Arial, sans-serif;
+    font-size: 2rem;
+  }
+  .label {
+    font-family: Arial, sans-serif;
+    font-size: 0.8rem;
+    opacity: 0.75;
+  }
 
     .tag {
         background-color: #7fff00;
@@ -407,15 +435,20 @@
         display: inline-block;
     }
 
-    @media (max-width: 768px) {
-        .countdown-container {
-            width: 90%;
+    @media (max-width: 768px), (max-height: 500px) {
+        .countdown-wrap {
+            gap: 10px 24px;
         }
-        .countdown-text {
-            font-size: 1.2rem;
+        .countdown-title {
+            font-size: 0.85rem;
+        }
+        .countdown-box {
+            width: 52px;
         }
         .number {
-            font-size: 1.2rem;
+            font-size: 1.4rem;
         }
-       
+        .label {
+            font-size: 0.7rem;
+        }
     }
