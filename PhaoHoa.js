@@ -2294,20 +2294,44 @@ if (IS_HEADER) {
   }, 0);
 }
 
-function updateCountdown() {
-    var now = new Date();
-    var newYear = new Date(now.getFullYear() + 1, 0, 1);
-    var diff = newYear - now;
+// ===== Đếm ngược Tết (giờ Việt Nam, UTC+7) =====
+(function () {
+  // 00:00 giờ Việt Nam = 17:00 UTC ngày hôm trước. Tháng tính từ 0.
+  const TARGETS = [
+    { prefix: 'ny', time: Date.UTC(2027, 0, 1, -7) },  // 01/01/2027
+    { prefix: 'tet', time: Date.UTC(2027, 1, 6, -7) }  // 06/02/2027, mùng 1 Tết
+  ];
+  const UNITS = ['days', 'hours', 'minutes', 'seconds'];
 
-    var days = Math.floor(diff / (1000 * 60 * 60 * 24));
-    var hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-    var minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-    var seconds = Math.floor((diff % (1000 * 60)) / 1000);
+  function startCountdowns() {
+    const countdowns = TARGETS.map(target => ({
+      time: target.time,
+      nodes: UNITS.map(unit => document.getElementById(target.prefix + '-' + unit))
+    }));
 
-    document.getElementById("hours").textContent = (hours < 10 ? "0" : "") + hours;
-    document.getElementById("minutes").textContent = (minutes < 10 ? "0" : "") + minutes;
-    document.getElementById("seconds").textContent = (seconds < 10 ? "0" : "") + seconds;
-}
+    function updateCountdowns() {
+      const now = Date.now();
+      countdowns.forEach(({ time, nodes }) => {
+        const total = Math.max(0, Math.ceil((time - now) / 1000));
+        const values = [
+          Math.floor(total / 86400),
+          Math.floor(total / 3600) % 24,
+          Math.floor(total / 60) % 60,
+          total % 60
+        ];
+        nodes.forEach((node, i) => {
+          if (node) node.textContent = String(values[i]).padStart(2, '0');
+        });
+      });
+    }
 
-setInterval(updateCountdown, 1000);
-updateCountdown();
+    updateCountdowns();
+    setInterval(updateCountdowns, 1000);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', startCountdowns);
+  } else {
+    startCountdowns();
+  }
+})();
